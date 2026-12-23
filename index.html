@@ -117,7 +117,11 @@
         <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
                 <h1 class="text-2xl font-bold text-gray-900">Dashboard Admin</h1>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="admin-search" placeholder="Cari produk / ID..." class="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none bg-white w-48 sm:w-56" oninput="renderAdminTable()">
+                    </div>
                     <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium shadow-sm cursor-pointer" onclick="openAddCategoryModal()">
                         <i class="fa-solid fa-folder-plus mr-1"></i> + Kategori
                     </button>
@@ -597,7 +601,20 @@
 
         function renderAdminTable() {
             const tbody = document.getElementById('admin-product-table');
-            tbody.innerHTML = allProducts.map(p => `
+            const searchInput = document.getElementById('admin-search');
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            const list = allProducts.filter(p => {
+                if (!q) return true;
+                return String(p.nama || '').toLowerCase().includes(q) || String(p.id_barang || '').toLowerCase().includes(q);
+            });
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">Produk tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => `
                 <tr>
                     <td class="px-6 py-3"><img src="${escapeHtml(formatImageUrl(p.foto))}" onerror="this.src='https://placehold.co/300x300/e2e8f0/64748b?text=No+Image'" class="h-12 w-12 rounded object-cover bg-gray-100"></td>
                     <td class="px-6 py-3"><div class="font-semibold text-gray-900">${escapeHtml(p.nama)}</div><div class="text-xs text-gray-500 font-mono">${escapeHtml(p.id_barang)} • ${escapeHtml(p.satuan)}</div></td>
